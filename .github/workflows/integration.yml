@@ -1,0 +1,19 @@
+﻿name: Integration Tests (L6)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore integration/PhoneIntegration.sln
+      - run: dotnet build integration/PhoneIntegration.sln --no-restore
+      - run: dotnet test integration/PhoneIntegration.sln --no-build --verbosity normal
