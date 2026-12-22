@@ -1,25 +1,44 @@
-name: .NET CI Pipeline (NUnit)
+﻿name: CI - Generate & Run NUnit Tests
 
 on:
   push:
-    branches: [ "main", "ai-version-1", "ai-version-2", "ai-version-3" ]
+    branches: [ main, develop, ai-version-1, ai-version-2, ai-version-3 ]
   pull_request:
-    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
-  build-and-test:
+  test-generation-and-execution:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          dotnet-version: 8.0.x
-      - run: dotnet restore
-      - run: dotnet build --no-restore
-      - run: dotnet test --no-build --verbosity normal --logger "console;verbosity=detailed"
-      - uses: actions/upload-artifact@v4
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pyyaml
+
+      - name: Generate NUnit tests
+        run: python generator/gen_tests.py --config config.yaml
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore & Build
+        run: dotnet build MyProject.sln --configuration Release
+
+      - name: Run Tests
+        run: dotnet test tests/Module.Tests/Module.Tests.csproj --logger "trx;LogFileName=test-results.trx" --verbosity normal
+
+      - name: Upload test results
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: nunit-test-results-${{ github.ref_name }}
-          path: '**/*.trx'
+          name: nunit-test-results
+          path: |
+            tests/**/TestResults/
+            tests/**/test-results.trx

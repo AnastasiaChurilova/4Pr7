@@ -1,0 +1,73 @@
+﻿module: Calculator
+
+non_functional_requirements:
+  - id: NFR-1
+    desc: "Операции детерминированы"
+  - id: NFR-2
+    desc: "Деление на ноль выбрасывает DivideByZeroException"
+  - id: NFR-3
+    desc: "Операции не изменяют состояние (stateless)"
+
+methods:
+  - name: Add
+    req_functional: ["1"]
+    req_non_functional: ["NFR-1", "NFR-3"]
+    signature: "int Add(int a, int b)"
+    pre: "true"
+    post: "result == a + b"
+    equivalence_classes:
+      - case: "Положительные"
+        inputs: [2, 3]
+        expected: "5"
+      - case: "С нулём"
+        inputs: [0, 0]
+        expected: "0"
+      - case: "Отрицательные"
+        inputs: [-1, 1]
+        expected: "0"
+
+  - name: Subtract
+    req_functional: ["2"]
+    req_non_functional: ["NFR-1", "NFR-3"]
+    signature: "int Subtract(int a, int b)"
+    pre: "true"
+    post: "result == a - b"
+    equivalence_classes:
+      - case: "Положительные"
+        inputs: [5, 3]
+        expected: "2"
+      - case: "Отрицательный результат"
+        inputs: [1, 5]
+        expected: "-4"
+
+  - name: Multiply
+    req_functional: ["3"]
+    req_non_functional: ["NFR-1", "NFR-3"]
+    signature: "int Multiply(int a, int b)"
+    pre: "true"
+    post: "result == a * b"
+    equivalence_classes:
+      - case: "Положительные"
+        inputs: [4, 5]
+        expected: "20"
+      - case: "Умножение на ноль"
+        inputs: [0, 7]
+        expected: "0"
+
+  - name: Divide
+    req_functional: ["4"]
+    req_non_functional: ["NFR-1", "NFR-2", "NFR-3"]
+    signature: "double Divide(int a, int b)"
+    pre: "b != 0"
+    post: "result == (double)a / b"
+    equivalence_classes:
+      - case: "Делится нацело"
+        inputs: [10, 2]
+        expected: "5.0"
+      - case: "Дробный результат"
+        inputs: [7, 2]
+        expected: "3.5"
+      - case: "Деление на ноль (нарушение pre)"
+        inputs: [1, 0]
+        expected: "DivideByZeroException"
+        expects_exception: "DivideByZeroException"
