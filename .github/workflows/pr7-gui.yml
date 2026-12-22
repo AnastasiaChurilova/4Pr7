@@ -1,0 +1,18 @@
+﻿name: PR7 GUI Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-gui:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore pr7/PhoneFormatterGUI.sln
+      - run: dotnet build pr7/PhoneFormatterGUI.sln --no-restore
